@@ -1110,6 +1110,27 @@ font-size:21px;
 margin-bottom:3px;
 }
 
+
+/* Compact home cards; navigation stays outside the scrolling content. */
+#homePage .calendar-card { padding:12px 14px 13px; }
+#homePage .calendar-head { margin-bottom:5px; grid-template-columns:44px 1fr 44px; }
+#homePage .calendar-head button { width:44px; height:44px; }
+#homePage .month-strip { padding:3px 0 10px; }
+#homePage .day-chip { min-height:60px; gap:4px; }
+#homePage .day-chip.selected::before { width:64px; height:72px; }
+#homePage .calendar-summary { white-space:normal; overflow:visible; font-size:13px; line-height:1.35; }
+#homePage .calendar-expand-hint { margin-top:8px; padding-top:8px; }
+#homePage .warm { padding:14px; }
+#homePage .warmtop b { font-size:19px; }
+#homePage .warmtop .muted { font-size:14px; }
+#homePage .warmtime { font-size:32px; white-space:nowrap; }
+#homePage .warm .bar { margin:12px 0; }
+#homePage .warm-settings { margin-bottom:8px; grid-template-columns:46px 1fr 46px; }
+#homePage .warm-settings button { min-height:44px; }
+#homePage .warm .primary { min-height:48px; font-size:16px; padding:10px; }
+.tabs { position:fixed; inset:auto 0 0; padding:8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); }
+body { padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)); }
+
 </style>
 </head>
 
