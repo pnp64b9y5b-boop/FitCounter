@@ -2291,6 +2291,7 @@ console.warn(
 'Не удалось сохранить данные FitCounter:',
 error
 );
+alert('Не удалось сохранить данные. Проверьте доступное место и настройки хранилища браузера.');
 
 return false;
 
@@ -2691,6 +2692,7 @@ Number(x.seconds||0)
 ===================== */
 
 function hidePages(){
+if ($('exercisePage').classList.contains('active')) persistDraft();
 
 document
 
@@ -3485,12 +3487,8 @@ type
 
 stopRest();
 
-
-currentExercise =
-type;
-
-
 hidePages();
+currentExercise = type;
 
 
 $('exercisePage')
@@ -3535,13 +3533,10 @@ ex.icon
 ex.name;
 
 
-setCount =
-3;
-
-
+const draft = readDraft(type);
+setCount = Math.max(3, draft.length);
 renderExerciseStats();
-
-renderSets();
+renderSets(draft);
 
 renderExerciseHistory();
 
@@ -4682,7 +4677,7 @@ input => {
 
 input.addEventListener(
 'input',
-updateLiveTotal
+() => { updateLiveTotal(); persistDraft(); }
 );
 
 }
@@ -4717,6 +4712,19 @@ updateLiveTotal();
 }
 
 
+function readDraft(type){
+try {
+const rows = JSON.parse(localStorage.getItem('fitcounter_draft_v1_'+type) || '[]');
+return Array.isArray(rows) ? rows.slice(0,500).map(row => ({
+reps: Number.isFinite(Number(row?.reps)) && row?.reps !== '' ? String(Number(row.reps)) : '',
+weight: Number.isFinite(Number(row?.weight)) && row?.weight !== '' ? String(Number(row.weight)) : ''
+})) : [];
+} catch { return []; }
+}
+function persistDraft(){
+try { localStorage.setItem('fitcounter_draft_v1_'+currentExercise, JSON.stringify(currentRawSets())); }
+catch(error){ console.warn('Draft storage failed',error); }
+}
 function currentRawSets(){
 
 return [
@@ -5089,15 +5097,10 @@ set.reps
 }
 
 
-data.unshift(
-record
-);
-
-
-saveAll();
-
-
+data.unshift(record);
+if (!saveAll()) { data.shift(); return; }
 renderSets();
+persistDraft();
 
 renderExerciseStats();
 
@@ -5294,9 +5297,8 @@ currentRawSets();
 setCount++;
 
 
-renderSets(
-current
-);
+renderSets(current);
+persistDraft();
 
 };
 
@@ -5870,9 +5872,10 @@ drawPlank();
 
 function savePlank(){
 
-if(
-plankRunning
-){
+if(plankRunning){
+plankSeconds = Math.max(0, Math.floor((Date.now() - plankStart)/1000));
+drawPlank();
+$('plankBtn').textContent = '▶ Продолжить';
 
 plankRunning =
 false;
@@ -5925,8 +5928,7 @@ new Date()
 });
 
 
-saveAll();
-
+if (!saveAll()) { plankData.shift(); return; }
 
 resetPlank();
 
@@ -7632,8 +7634,8 @@ if(
 return;
 }
 
+// Keep the current session intact; the updated shell loads on the next launch.
 reloadingForServiceWorker = true;
-window.location.reload();
 
 }
 );
