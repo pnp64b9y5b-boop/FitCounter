@@ -3184,6 +3184,7 @@ function renderCalendar(){
   strip.innerHTML = '';
 
   const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const activeDays = new Set([...data, ...plankData].map(item => item.day));
 
   for(let day = 1; day <= daysInMonth; day++){
     const date = new Date(year, month, day);
@@ -3192,7 +3193,7 @@ function renderCalendar(){
 
     chip.className = 'day-chip';
 
-    if(!hasActivity(key)){
+    if(!activeDays.has(key)){
       chip.classList.add('no-activity');
     }
 
@@ -5089,12 +5090,14 @@ set.reps
 }
 
 
-data.unshift(
-record
-);
-
-
-saveAll();
+data.unshift(record);
+try {
+  localStorage.setItem(DATA_KEY, JSON.stringify(data));
+} catch(error) {
+  data.shift();
+  alert('Не удалось сохранить тренировку. Подходы сохранены на экране; попробуйте снова.');
+  return;
+}
 
 
 renderSets();
@@ -5507,7 +5510,7 @@ navigator.vibrate(
 }
 
 },
-250
+500
 );
 
 }
@@ -5826,7 +5829,7 @@ plankStart
 drawPlank();
 
 },
-250
+500
 );
 
 }
@@ -5925,8 +5928,13 @@ new Date()
 });
 
 
-saveAll();
-
+try {
+  localStorage.setItem(PLANK_KEY, JSON.stringify(plankData));
+} catch(error) {
+  plankData.shift();
+  alert('Не удалось сохранить планку. Попробуйте снова.');
+  return;
+}
 
 resetPlank();
 
@@ -6441,7 +6449,7 @@ $('warmPopup')
 }
 
 },
-250
+500
 );
 
 }
@@ -7633,7 +7641,7 @@ return;
 }
 
 reloadingForServiceWorker = true;
-window.location.reload();
+console.info('Обновление FitCounter готово. Откройте приложение заново после тренировки.');
 
 }
 );
