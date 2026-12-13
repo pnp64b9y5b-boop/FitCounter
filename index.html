@@ -2291,6 +2291,7 @@ console.warn(
 'Не удалось сохранить данные FitCounter:',
 error
 );
+alert('Не удалось сохранить данные. Проверьте доступное место и настройки хранилища браузера.');
 
 return false;
 
@@ -5870,9 +5871,10 @@ drawPlank();
 
 function savePlank(){
 
-if(
-plankRunning
-){
+if(plankRunning){
+plankSeconds = Math.max(0, Math.floor((Date.now() - plankStart)/1000));
+drawPlank();
+$('plankBtn').textContent = '▶ Продолжить';
 
 plankRunning =
 false;
@@ -7632,8 +7634,8 @@ if(
 return;
 }
 
+// Keep the current session intact; the updated shell loads on the next launch.
 reloadingForServiceWorker = true;
-window.location.reload();
 
 }
 );
