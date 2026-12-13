@@ -42,11 +42,12 @@ margin:0;
 background:var(--bg);
 color:#fff;
 font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-padding-bottom:100px;
+padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px));
+min-height:100vh;
 }
 
 header{
-padding:52px 20px 18px;
+padding:calc(max(52px, env(safe-area-inset-top, 0px) + 12px)) 20px 18px;
 }
 
 h1{
@@ -1084,6 +1085,7 @@ padding:
 calc(18px + env(safe-area-inset-bottom));
 
 z-index:100;
+transform:translateZ(0);
 }
 
 .tab{
@@ -2692,6 +2694,7 @@ Number(x.seconds||0)
 ===================== */
 
 function hidePages(){
+window.scrollTo(0, 0);
 if ($('exercisePage').classList.contains('active')) persistDraft();
 
 document
@@ -3220,11 +3223,8 @@ function renderCalendar(){
     const selected = strip.querySelector('.selected');
 
     if(selected){
-      selected.scrollIntoView({
-        behavior:'smooth',
-        block:'nearest',
-        inline:'center'
-      });
+      const left = strip.scrollLeft + selected.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - selected.offsetWidth) / 2;
+      strip.scrollLeft = Math.max(0, left);
     }
   });
 
