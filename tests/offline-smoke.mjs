@@ -34,7 +34,7 @@ assert.match(
 assert.match(
   html,
   /navigator\.serviceWorker\.addEventListener\(\s*["']controllerchange["']/,
-  'service worker updates must reload an already controlled app'
+  'service worker updates must be handled'
 );
 
 assert.match(
@@ -138,6 +138,8 @@ assert.match(
   /<link\s+rel=["']manifest["']\s+href=["']\.\/manifest\.json["']>/i,
   'index.html must link the web app manifest'
 );
+
+assert.doesNotMatch(html, /window\.location\.reload\(\)/, 'updates must not interrupt workouts');
 
 const expectedIcons = new Map([
   ['./icons/icon-192.png', [192, 192]],
@@ -299,9 +301,9 @@ handlers.install({
 await installPromise;
 
 assert.equal(skipWaitingCalls, 1, 'new service worker must activate immediately');
-assert.equal(openedCaches[0], 'fitcounter-app-v10');
+assert.equal(openedCaches[0], 'fitcounter-app-v11');
 
-const appCache = cacheBuckets.get('fitcounter-app-v10');
+const appCache = cacheBuckets.get('fitcounter-app-v11');
 
 for(const entry of appCache.precached){
   const localPath = entry === './'
@@ -380,7 +382,7 @@ staleRuntimeCache.entries.set(
   `${origin}/`,
   new Response('<!doctype html><title>stale runtime</title>', {status: 200})
 );
-cacheBuckets.set('fitcounter-runtime-v10', staleRuntimeCache);
+cacheBuckets.set('fitcounter-runtime-v11', staleRuntimeCache);
 
 /* Имитируем iPhone: сетевой запрос без интернета может долго не завершаться. */
 fetchImplementation = () => new Promise(() => {});
