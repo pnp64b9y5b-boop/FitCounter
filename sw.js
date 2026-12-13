@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'fitcounter-';
-const CACHE_VERSION = 'v10';
+const CACHE_VERSION = 'v11';
 const APP_CACHE = `${CACHE_PREFIX}app-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
 
@@ -52,9 +52,9 @@ function isCacheable(response){
 
 async function fetchAndCacheNavigation(request){
   try{
-    const response = await fetch(request);
+    const response = await fetch(INDEX_URL, {cache:'no-cache'});
 
-    if(isCacheable(response)){
+    if(isCacheable(response) && (response.headers.get('content-type') || '').includes('text/html')){
       const cache = await caches.open(APP_CACHE);
       await Promise.all([
         cache.put(APP_ROOT_URL, response.clone()),
@@ -62,7 +62,7 @@ async function fetchAndCacheNavigation(request){
       ]);
     }
 
-    return response;
+    return response.ok ? response : null;
   }
   catch(error){
     return null;
