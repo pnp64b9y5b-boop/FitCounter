@@ -1131,6 +1131,21 @@ margin-bottom:3px;
 .tabs { position:fixed; inset:auto 0 0; padding:8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); }
 body { padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)); }
 
+
+#homePage .warm { background:linear-gradient(135deg,#111b29,#101720); border-color:#245b91; padding:12px; }
+#homePage .warmtop { gap:6px; }
+#homePage .warmtop > div:first-child { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; }
+#homePage .warmtop b { font-size:16px; white-space:nowrap; }
+#homePage .warmtop .muted { font-size:11px; }
+#homePage .warmtime { font-size:24px; color:#e2efff; background:#123d70; border-radius:18px; padding:3px 9px; font-variant-numeric:tabular-nums; }
+#homePage .warm .bar { height:8px; margin:9px 0; background:#233247; }
+#homePage .warm-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; align-items:center; }
+#homePage .warm-settings { margin:0; grid-template-columns:44px minmax(0,1fr) 44px; gap:4px; }
+#homePage .warm-settings button { background:#233247; min-height:44px; border-radius:14px; }
+#homePage .warm-minutes { font-size:12px; white-space:nowrap; }
+#homePage .warm-minutes #warmMinutes { color:#69adff; font-size:20px; }
+#homePage .warm .primary { width:auto; min-width:76px; min-height:44px; font-size:13px; padding:8px; margin:0; border-radius:14px; }
+#homePage .warm .secondary { margin-top:8px; }
 </style>
 </head>
 
@@ -1250,6 +1265,7 @@ style="width:100%">
 </div>
 
 
+<div class="warm-controls">
 <div
 id="warmSettings"
 class="warm-settings">
@@ -1279,8 +1295,9 @@ aria-label="Увеличить разминку на одну минуту">
 <button
 id="warmBtn"
 class="primary">
-▶ Начать разминку
+▶ Начать
 </button>
+</div>
 
 
 <button
@@ -6337,7 +6354,7 @@ error
 
 $('warmBtn')
 .textContent =
-'▶ Начать разминку';
+'▶ Начать';
 
 
 $('warmReset')
@@ -6367,7 +6384,7 @@ warmInterval
 
 $('warmBtn')
 .textContent =
-'▶ Продолжить разминку';
+'▶ Далее';
 
 
 drawWarm();
@@ -6487,7 +6504,7 @@ warmTotal;
 
 $('warmBtn')
 .textContent =
-'▶ Начать разминку';
+'▶ Начать';
 
 
 $('warmReset')
