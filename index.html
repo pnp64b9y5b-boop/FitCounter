@@ -2352,34 +2352,18 @@ RANK_KEY,
 );
 
 
+const SNAPSHOT_KEY = 'fitcounter_snapshot_v1';
+try {
+ const snapshot = JSON.parse(localStorage.getItem(SNAPSHOT_KEY));
+ if (snapshot && Array.isArray(snapshot.data) && Array.isArray(snapshot.plankData) && Array.isArray(snapshot.unlockedRanks) && snapshot.restSettings && snapshot.secrets) {
+ ({data, plankData, restSettings, secrets, unlockedRanks} = snapshot);
+ }
+} catch(error) { console.warn('Snapshot read failed', error); }
 function saveAll(){
 
 try{
 
-localStorage.setItem(
-DATA_KEY,
-JSON.stringify(data)
-);
-
-localStorage.setItem(
-PLANK_KEY,
-JSON.stringify(plankData)
-);
-
-localStorage.setItem(
-REST_KEY,
-JSON.stringify(restSettings)
-);
-
-localStorage.setItem(
-SECRET_KEY,
-JSON.stringify(secrets)
-);
-
-localStorage.setItem(
-RANK_KEY,
-JSON.stringify(unlockedRanks)
-);
+localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({data, plankData, restSettings, secrets, unlockedRanks}));
 
 return true;
 
@@ -5358,15 +5342,9 @@ confirm(
 )
 ){
 
-data =
-data.filter(
-x =>
-x.id!==
-item.id
-);
-
-
-saveAll();
+const previous = data;
+data = data.filter(x => x.id !== item.id);
+if (!saveAll()) { data = previous; return; }
 
 
 renderExerciseStats();
@@ -5620,6 +5598,7 @@ navigator.vibrate(
 
 
 function pauseRest(){
+if (restRunning) restLeft = Math.max(0, Math.ceil((restEnd-Date.now())/1000));
 
 clearInterval(
 restInterval
@@ -5862,6 +5841,9 @@ function togglePlank(){
 if(
 plankRunning
 ){
+plankSeconds = Math.max(0, Math.floor((Date.now()-plankStart)/1000));
+drawPlank();
+$('plankCircle').classList.remove('running');
 
 plankRunning =
 false;
@@ -5983,7 +5965,7 @@ $('plankBtn').textContent = '▶ Продолжить';
 
 plankRunning =
 false;
-
+$('plankCircle').classList.remove('running');
 
 clearInterval(
 plankInterval
@@ -6138,15 +6120,9 @@ confirm(
 )
 ){
 
-plankData =
-plankData.filter(
-x =>
-x.id!==
-item.id
-);
-
-
-saveAll();
+const previous = plankData;
+plankData = plankData.filter(x => x.id !== item.id);
+if (!saveAll()) { plankData = previous; return; }
 
 
 renderPlank();
@@ -6438,6 +6414,7 @@ function toggleWarm(){
 if(
 warmRunning
 ){
+warmLeft = Math.max(0, Math.ceil((warmEnd-Date.now())/1000));
 
 warmRunning =
 false;
