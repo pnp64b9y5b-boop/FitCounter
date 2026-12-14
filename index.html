@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FitCounter">
 
-<meta name="theme-color" content="#090c11">
+<meta name="theme-color" content="#080f19">
 
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -1900,6 +1900,7 @@ class="muted">
 
 <div id="rankList">
 </div>
+<div class="card"><b>Резервная копия</b><p class="muted">Сохрани историю тренировок и достижения в файл.</p><button id="backupExport">Экспорт</button> <button id="backupImport">Импорт</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 
 </section>
 
@@ -7655,6 +7656,56 @@ true;
    ЗАПУСК
 ===================== */
 
+const TIMER_KEY = 'fitcounter_timers_v1';
+function persistTimers(){
+ try { localStorage.setItem(TIMER_KEY, JSON.stringify({warmLeft,warmRunning,warmEnd,warmMinutes,plankSeconds,plankRunning,plankStart,restLeft,restRunning,restEnd,currentExercise,restActive:$('exercisePage').classList.contains('active')})); } catch(e){ console.warn('Timer storage',e); }
+}
+function restoreTimers(){
+ try {
+ const t=JSON.parse(localStorage.getItem(TIMER_KEY));
+ if(!t) return;
+ if(t.warmMinutes===warmMinutes && Number.isFinite(t.warmLeft)){
+ warmLeft=Math.max(0,Math.min(warmTotal,t.warmRunning?Math.ceil((t.warmEnd-Date.now())/1000):t.warmLeft));
+ if(t.warmRunning && warmLeft>0) toggleWarm();
+ else if(warmLeft<warmTotal){ $('warmBtn').textContent='▶ Далее'; $('warmReset').style.display='block'; if(t.warmRunning) $('warmPopup').classList.add('show'); }
+ }
+ if(Number.isFinite(t.plankSeconds)){
+ plankSeconds=Math.max(0,t.plankRunning?Math.floor((Date.now()-t.plankStart)/1000):t.plankSeconds);
+ if(t.plankRunning) togglePlank();
+ else if(plankSeconds>0){ $('plankBtn').textContent='▶ Продолжить'; $('savePlankBtn').style.display='block'; }
+ }
+ if(t.restActive && EXERCISES[t.currentExercise] && t.currentExercise!=='plank' && Number.isFinite(t.restLeft)){
+ showExercise(t.currentExercise);
+ restLeft=Math.max(0,t.restRunning?Math.ceil((t.restEnd-Date.now())/1000):t.restLeft);
+ if(t.restRunning && restLeft>0) startRest();
+ else if(t.restRunning) $('restPopup').classList.add('show');
+ drawRest();
+ }
+ drawWarm(); drawPlank();
+ } catch(e){console.warn('Timer restore',e);}
+}
+function backupObject(){return {version:1,data,plankData,restSettings,secrets,unlockedRanks,warmMinutes};}
+$('backupExport').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(backupObject(),null,2)],{type:'application/json'}));
+ const a=document.createElement('a'); a.href=url; a.download='FitCounter-'+dateKey()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+$('backupImport').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async()=>{
+ const file=$('backupFile').files[0]; $('backupFile').value=''; if(!file)return;
+ try{
+ if(file.size>20000000)throw Error('size');
+ const b=JSON.parse(await file.text());
+ const obj=x=>x && typeof x==='object' && !Array.isArray(x);
+ const num=x=>typeof x==='number' && Number.isFinite(x) && x>=0;
+ const day=x=>typeof x==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+ if(b.version!==1 || !Array.isArray(b.data) || !b.data.every(x=>obj(x)&&Object.hasOwn(EXERCISES,x.type)&&x.type!=='plank'&&num(x.id)&&day(x.day)&&num(x.total)&&typeof x.time==='string'&&Array.isArray(x.sets)&&x.sets.every(y=>EXERCISES[x.type].kind==='weight'?obj(y)&&num(y.weight)&&num(y.reps):num(y))&&(x.volume===undefined||num(x.volume))) || !Array.isArray(b.plankData)||!b.plankData.every(x=>obj(x)&&num(x.id)&&num(x.seconds)&&day(x.day)&&typeof x.time==='string')||!obj(b.restSettings)||!Object.entries(b.restSettings).every(([k,v])=>Object.hasOwn(EXERCISES,k)&&obj(v)&&num(v.seconds)&&v.seconds>=15&&v.seconds<=900&&typeof v.auto==='boolean')||!obj(b.secrets)||!Object.entries(b.secrets).every(([k,v])=>Object.hasOwn(EXERCISES,k)&&typeof v==='boolean')||!Array.isArray(b.unlockedRanks)||!b.unlockedRanks.every(x=>typeof x==='string'))throw Error('format');
+ if(!confirm('Заменить текущую историю и достижения данными из копии? Сначала рекомендуется экспортировать текущие данные.'))return;
+ const old=backupObject(); ({data,plankData,restSettings,secrets,unlockedRanks}=b);
+ if(!saveAll()){({data,plankData,restSettings,secrets,unlockedRanks}=old);return;}
+ if(Number.isInteger(b.warmMinutes)&&b.warmMinutes>=WARM_MIN_MINUTES&&b.warmMinutes<=WARM_MAX_MINUTES&&!warmRunning){changeWarmMinutes(b.warmMinutes-warmMinutes);}
+ showHome(); alert('Резервная копия восстановлена.');
+ }catch(e){alert('Не удалось импортировать: неверный формат резервной копии.');}
+};
 function boot(){
 
 saveAll();
@@ -7666,6 +7717,11 @@ drawWarm();
 drawPlank();
 
 showHome();
+restoreTimers();
+window.addEventListener('pagehide',persistTimers);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persistTimers();});
+document.addEventListener('click',()=>queueMicrotask(persistTimers));
+setInterval(persistTimers,1000);
 
 }
 
