@@ -12,6 +12,8 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
 const serviceWorkerSource = read('sw.js');
 const manifest = JSON.parse(read('manifest.json'));
+const cacheVersion = serviceWorkerSource.match(/CACHE_VERSION = '([^']+)'/)[1];
+const appCacheName = 'fitcounter-app-'+cacheVersion;
 
 assert.match(
   html,
@@ -34,7 +36,7 @@ assert.match(
 assert.match(
   html,
   /navigator\.serviceWorker\.addEventListener\(\s*["']controllerchange["']/,
-  'service worker updates must reload an already controlled app'
+  'service worker updates must be handled without interrupting a session'
 );
 
 assert.match(
@@ -299,9 +301,9 @@ handlers.install({
 await installPromise;
 
 assert.equal(skipWaitingCalls, 1, 'new service worker must activate immediately');
-assert.equal(openedCaches[0], 'fitcounter-app-v10');
+assert.equal(openedCaches[0], appCacheName);
 
-const appCache = cacheBuckets.get('fitcounter-app-v10');
+const appCache = cacheBuckets.get(appCacheName);
 
 for(const entry of appCache.precached){
   const localPath = entry === './'
@@ -380,7 +382,7 @@ staleRuntimeCache.entries.set(
   `${origin}/`,
   new Response('<!doctype html><title>stale runtime</title>', {status: 200})
 );
-cacheBuckets.set('fitcounter-runtime-v10', staleRuntimeCache);
+cacheBuckets.set('fitcounter-runtime-stale', staleRuntimeCache);
 
 /* Имитируем iPhone: сетевой запрос без интернета может долго не завершаться. */
 fetchImplementation = () => new Promise(() => {});
