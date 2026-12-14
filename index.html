@@ -1183,6 +1183,29 @@ body { background:var(--bg); }
 #homePage .category-name { font-size:19px; }
 #homePage .category-sub { font-size:13px; }
 .tabs { background:#0e1c2a; border-top-color:#263d53; }
+
+body:has(#calendarPage.active) { background:radial-gradient(ellipse at 100% 12%,#102b56 0%,transparent 45%),#080f19; }
+body:has(#calendarPage.active) header { padding-top:calc(max(64px, env(safe-area-inset-top, 0px) + 16px)); padding-bottom:12px; }
+body:has(#calendarPage.active) header h1 { font-size:30px; }
+body:has(#calendarPage.active) header .subtitle { font-size:15px; margin-top:5px; }
+body:has(#calendarPage.active) header::before { content:"FitCounter"; display:block; font-size:22px; font-weight:800; font-style:italic; margin-bottom:8px; color:#2483ff; }
+#calendarPage .full-calendar-toolbar { margin-bottom:12px; }
+#calendarPage .full-calendar-toolbar button { min-height:44px; padding:8px 14px; border:1px solid #355ba4; background:linear-gradient(135deg,#142d55,#18204a); border-radius:13px; font-size:14px; }
+#calendarPage .full-calendar-card, #calendarPage .calendar-day-details { background:radial-gradient(ellipse at 100% 100%,rgba(83,48,185,.28),transparent 48%),linear-gradient(145deg,#102a50,#0b162d 65%); border:1px solid #3564b1; border-radius:20px; padding:12px; box-shadow:inset 0 1px 12px rgba(65,130,255,.12); }
+#calendarPage .full-calendar-head { padding:0 0 8px; grid-template-columns:44px 1fr 44px; }
+#calendarPage .full-calendar-head button { width:44px; height:44px; background:#17365c; border-radius:13px; }
+#calendarPage .full-weekdays { color:#a9bbd4; margin-bottom:4px; }
+#calendarPage .full-calendar-grid { gap:4px; }
+#calendarPage .full-calendar-day { min-height:40px; height:clamp(40px,5.2dvh,46px); border-radius:12px; background:linear-gradient(145deg,#182a44,#121e35); border-color:#20334e; font-size:15px; }
+#calendarPage .full-calendar-day.today { border-color:#6594c8; }
+#calendarPage .full-calendar-day.has-activity::after { background:#35e4ff; bottom:4px; box-shadow:0 0 7px #35e4ff; }
+#calendarPage .full-calendar-day.selected { background:linear-gradient(145deg,#32dcfa,#079cd9); border-color:#60eaff; color:#fff; box-shadow:0 0 12px #079cdb88; }
+#calendarPage .full-calendar-day.selected::after { background:white; }
+#calendarPage .calendar-day-title { font-size:17px; text-align:center; }
+#calendarPage .calendar-day-totals { margin:10px 0 0; gap:6px; }
+#calendarPage .calendar-day-total { padding:9px 3px; background:linear-gradient(145deg,#183969,#141f40); border:1px solid #355ba4; }
+#calendarPage .calendar-day-total b { color:#35e4ff; font-size:clamp(14px,4.5vw,21px); }
+#calendarPage .calendar-metric-icon { display:block; font-style:normal; font-size:19px; color:#d8eaff; margin-bottom:4px; }
 </style>
 </head>
 
@@ -3333,15 +3356,15 @@ function renderCalendarDayDetails(){
   $('calendarDayTitle').textContent = calendarDateTitle(selectedCalendarDay);
   $('calendarDayTotals').innerHTML = `
     <div class="calendar-day-total">
-      <b>${stats.reps}</b>
+      <i class="calendar-metric-icon" aria-hidden="true">↻</i><b>${stats.reps}</b>
       <span>ПОВТОРЕНИЙ</span>
     </div>
     <div class="calendar-day-total">
-      <b>${kg(stats.volume)}</b>
+      <i class="calendar-metric-icon" aria-hidden="true">↔</i><b>${kg(stats.volume)}</b>
       <span>ОБЪЁМ</span>
     </div>
     <div class="calendar-day-total">
-      <b>${fmt(stats.plank)}</b>
+      <i class="calendar-metric-icon" aria-hidden="true">⏱</i><b>${fmt(stats.plank)}</b>
       <span>ПЛАНКА</span>
     </div>
   `;
@@ -3495,7 +3518,7 @@ function showFullCalendar(){
   activateTab('home');
   setHeader('Календарь', 'Дни тренировок и результаты');
   renderFullCalendar();
-  window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo(0, 0);
 }
 
 
