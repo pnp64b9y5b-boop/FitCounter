@@ -1164,6 +1164,25 @@ body:has(#categoryPage.active) header .subtitle { font-size:15px; }
 #categoryPage .exercise .muted { font-size:15px; margin-top:3px; }
 #categoryPage .category-stat-value { color:#38bdf8; font-weight:700; font-variant-numeric:tabular-nums; }
 #categoryPage .exercise .chev { color:#8299af; }
+
+/* Unified navy palette across screens. */
+:root { --bg:#080f19; --card:#111e2c; --card2:#192b3d; --line:#263d53; --muted:#a0afc1; }
+body { background:var(--bg); }
+.brand-accent { color:#2483ff; }
+#homePage .calendar-card, #homePage .category-card {
+  background:linear-gradient(135deg,#112638,#101b28 75%);
+  border-color:#285477;
+  border-radius:20px;
+}
+#homePage .calendar-head button { background:#183b59; }
+#homePage .calendar-expand-hint { color:#38bdf8; }
+#homePage .calendar-summary { color:#b9c9da; }
+#homePage .category-card { padding:12px 14px; gap:14px; }
+#homePage .category-card .icon { display:grid; place-items:center; flex:0 0 56px; width:56px; height:56px; border-radius:17px; background:#142e43; font-size:32px; }
+#homePage .category-card .flex { min-width:0; }
+#homePage .category-name { font-size:19px; }
+#homePage .category-sub { font-size:13px; }
+.tabs { background:#0e1c2a; border-top-color:#263d53; }
 </style>
 </head>
 
@@ -2809,9 +2828,15 @@ title,
 subtitle
 ){
 
-$('title')
-.textContent =
-title;
+const heading = $('title');
+heading.textContent = title;
+if (title === 'FitCounter') {
+  heading.textContent = 'Fit';
+  const accent = document.createElement('span');
+  accent.className = 'brand-accent';
+  accent.textContent = 'Counter';
+  heading.appendChild(accent);
+}
 
 
 $('subtitle')
