@@ -1146,6 +1146,13 @@ body { padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)); }
 #homePage .warm-minutes #warmMinutes { color:#69adff; font-size:20px; }
 #homePage .warm .primary { width:auto; min-width:76px; min-height:44px; font-size:13px; padding:8px; margin:0; border-radius:14px; }
 #homePage .warm .secondary { margin-top:8px; }
+
+/* Highlight the current navigation section without moving the dock. */
+.tabs { gap:4px; padding-left:8px; padding-right:8px; }
+.tabs .tab { min-width:0; min-height:48px; border-radius:16px; padding:6px 1px; box-sizing:border-box; border:1px solid transparent; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
+.tabs .tab.active { color:#e0efff; background:linear-gradient(145deg,#104c87,#10335b); border-color:#2466a5; box-shadow:inset 0 0 12px rgba(36,123,255,.15); }
+.tabs .tab.active span { filter:drop-shadow(0 0 6px rgba(36,145,255,.8)); }
+@media (prefers-reduced-motion:reduce) { .tabs .tab { transition:none; } }
 </style>
 </head>
 
