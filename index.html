@@ -1206,7 +1206,7 @@ body:has(#calendarPage.active) header::before { content:"FitCounter"; display:bl
 #calendarPage .calendar-day-total { padding:9px 3px; background:linear-gradient(145deg,#183969,#141f40); border:1px solid #355ba4; }
 #calendarPage .calendar-day-total b { color:#35e4ff; font-size:clamp(14px,4.5vw,21px); }
 #calendarPage .calendar-metric-icon { display:block; font-style:normal; font-size:19px; color:#d8eaff; margin-bottom:4px; }
-</style>
+#nutritionPage .card{background:linear-gradient(135deg,#112638,#101b28);border-color:#285477}#nutritionPage input,#nutritionPage select{display:block;width:100%;box-sizing:border-box;padding:10px;margin:8px 0;background:#101b28;color:white;border:1px solid #355477;border-radius:10px;font-size:16px}#nutritionPage .nr{padding:8px 0;border-bottom:1px solid #263d53;font-size:14px}#nutritionPage .nt{height:5px;background:#263d53;border-radius:5px;overflow:hidden}#nutritionPage .nt i{display:block;height:100%;background:#35cfff}.tabs .tab{min-width:0;flex:1;font-size:10px;padding-left:1px;padding-right:1px}</style>
 </head>
 
 <body>
@@ -1909,7 +1909,7 @@ class="muted">
      НИЖНЕЕ МЕНЮ
 ===================== -->
 
-<nav class="tabs">
+<section id="nutritionPage" class="page"><div class="card"><h3>Профиль питания</h3><label>Возраст <input id="nAge" type="number" min="19" max="100" value="30"></label><label>Пол <select id="nSex"><option value="m">Мужской</option><option value="f">Женский</option></select></label><label>Цель <select id="nGoal"><option>Поддержание потребностей организма</option><option>Поддержание веса</option><option>Набор массы</option><option>Снижение веса</option></select></label><button id="nSave">Сохранить профиль</button><p class="muted">DRI для здоровых взрослых 19–100 лет, без беременности и лактации.</p></div><div class="card"><h3>🍎 Продукты</h3><input id="nSearch" placeholder="Поиск продукта"><select id="nFood"></select><label>Вес съедобной части, г<input id="nWeight" type="number" min="1" max="5000" value="100"></label><div id="nPreview"></div><p id="nAdvice"></p><button id="nAdd" class="primary">Добавить в рацион</button><p class="muted">Стартовая база: ориентировочный состав USDA на 100 г.</p></div><div class="card"><h3>Суточные потребности</h3><input id="nDate" type="date"><div id="nTotal"></div></div><div class="card"><h3>Дневник</h3><div id="nDiary"></div></div></section><nav class="tabs">
 
 
 <div
@@ -1951,7 +1951,7 @@ data-tab="iron">
 </div>
 
 
-<div
+<div class="tab" data-tab="nutrition"><span>🍎</span>Питание</div><div
 class="tab"
 data-tab="ach">
 
@@ -3123,6 +3123,7 @@ showCategory(
 
 }
 
+else if(name==='nutrition'){showNutrition();}
 else{
 
 showAchievements();
@@ -7706,6 +7707,22 @@ $('backupFile').onchange=async()=>{
  showHome(); alert('Резервная копия восстановлена.');
  }catch(e){alert('Не удалось импортировать: неверный формат резервной копии.');}
 };
+
+const NF=[['Апельсин свежий',47,.94,.12,11.75,2.4,11,53.2,0,.18,.087,.04,.282,.25,.06,30,0,40,10,.1,.07,181,14,.045,.5],['Банан',89,1.09,.33,22.84,2.6,3,8.7,0,.1,.031,.073,.665,.334,.367,20,0,5,27,.26,.15,358,22,.078,1],['Яблоко с кожурой',52,.26,.17,13.81,2.4,3,4.6,0,.18,.017,.026,.091,.061,.041,3,0,6,5,.12,.04,107,11,.027,0],['Брокколи сырая',34,2.82,.37,6.64,2.6,31,89.2,0,.78,.071,.117,.639,.573,.175,63,0,47,21,.73,.41,316,66,.049,2.5],['Яйцо варёное',155,12.58,10.61,1.12,0,149,0,2.2,1.03,.066,.513,.064,1.4,.121,44,1.11,50,10,1.19,1.05,126,172,.013,30.8],['Миндаль',579,21.15,49.93,21.55,12.5,0,0,0,25.63,.205,1.138,3.618,.471,.137,44,0,269,270,3.71,3.12,733,481,1.031,4.1],['Чечевица варёная',116,9.02,.38,20.13,7.9,0,1.5,0,.11,.169,.073,1.06,.638,.178,181,0,19,36,3.33,1.27,369,180,.251,2.8]];
+const NM=['Калории|ккал','Белки|г','Жиры|г','Углеводы|г','Клетчатка|г','Витамин A|мкг','Витамин C|мг','Витамин D|мкг','Витамин E|мг','B1|мг','B2|мг','B3|мг','B5|мг','B6|мг','B9|мкг','B12|мкг','Кальций|мг','Магний|мг','Железо|мг','Цинк|мг','Калий|мг','Фосфор|мг','Медь|мг','Селен|мкг'];
+let NS={profile:null,entries:[]};try{const x=JSON.parse(localStorage.getItem('fitcounter_nutrition_v1'));if(x&&Array.isArray(x.entries))NS=x;}catch(e){}
+function nStore(){try{localStorage.setItem('fitcounter_nutrition_v1',JSON.stringify(NS));return true;}catch(e){alert('Не удалось сохранить питание');return false;}}
+function nNorm(){if(!NS.profile)return [];const {age:a,sex}=NS.profile,m=sex==='m';return [0,0,0,0,m?(a>50?30:38):(a>50?21:25),m?900:700,m?90:75,a>70?20:15,15,m?1.2:1.1,m?1.3:1.1,m?16:14,5,a>50?(m?1.7:1.5):1.3,400,2.4,a>70||(!m&&a>50)?1200:1000,m?(a<31?400:420):(a<31?310:320),m||a>50?8:18,m?11:8,m?3400:2600,700,.9,55];}
+function nSum(entries){return NM.map((_,i)=>entries.reduce((v,e)=>v+(NF[e.food]?NF[e.food][i+1]*e.g/100:0),0));}
+function nRows(v){const norm=nNorm();return NM.map((x,i)=>{const [name,unit]=x.split('|'),p=norm[i]?Math.round(v[i]/norm[i]*100):null;return '<div class="nr">'+name+' — '+Number(v[i].toFixed(2))+' '+unit+(p===null?'':' / '+norm[i]+' ('+p+'%)<div class="nt"><i style="width:'+Math.min(100,p)+'%"></i></div>')+'</div>';}).join('');}
+function nDay(){return NS.entries.filter(e=>e.day===$('nDate').value);}
+function nPreview(){const f=Number($('nFood').value),g=Number($('nWeight').value),valid=$('nFood').value!==''&&NF[f]&&g>=1&&g<=5000&&Number.isFinite(g);$('nAdd').disabled=!valid;$('nAdvice').textContent='';if(!valid){$('nPreview').textContent='Выбери продукт и вес';return;}const v=nSum([{food:f,g}]),sum=nSum(nDay()),norm=nNorm();$('nPreview').innerHTML=nRows(v);if(!NS.profile){$('nAdvice').textContent='Сохрани профиль для персональных расчётов.';return;}const candidates=norm.map((n,i)=>({i,p:n?v[i]/n:0})).filter(x=>x.p>=.1).sort((a,b)=>b.p-a.p).slice(0,3);const lines=[];for(const {i} of candidates){const extra=Math.ceil(Math.max(0,norm[i]-sum[i]-v[i])*100/NF[f][i+1]);if(extra<=300)lines.push(NM[i].split('|')[0]+': '+(extra?'ещё '+extra+' г после выбранной порции':'цель покрыта после порции'));}$('nAdvice').textContent=(lines.join(' • ')||'Дополнительная порция не рассчитана')+'. Расчёт достижения цели, не безопасный максимум и не медицинская рекомендация.';}
+function nRender(){const entries=nDay();$('nTotal').innerHTML=nRows(nSum(entries));$('nDiary').replaceChildren();entries.forEach(e=>{if(!NF[e.food])return;const row=document.createElement('div');row.className='nr';row.textContent=NF[e.food][0]+' — '+e.g+' г ';const b=document.createElement('button');b.textContent='Удалить';b.onclick=()=>{const old=NS.entries;NS.entries=old.filter(x=>x!==e);if(!nStore())NS.entries=old;nRender();};row.append(b);$('nDiary').append(row);});nPreview();}
+function nSearch(){const q=$('nSearch').value.toLowerCase();$('nFood').replaceChildren();NF.forEach((f,i)=>{if(f[0].toLowerCase().includes(q))$('nFood').add(new Option(f[0],i));});nPreview();}
+function showNutrition(){stopRest();hidePages();$('nutritionPage').classList.add('active');activateTab('nutrition');setHeader('Питание 🍎','Суточные потребности организма');if(!$('nDate').value)$('nDate').value=dateKey();if(NS.profile){$('nAge').value=NS.profile.age;$('nSex').value=NS.profile.sex;$('nGoal').value=NS.profile.goal;}nSearch();nRender();}
+$('nSave').onclick=()=>{const age=Number($('nAge').value);if(!Number.isInteger(age)||age<19||age>100){alert('Возраст от 19 до 100');return;}const old=NS.profile;NS.profile={age,sex:$('nSex').value,goal:$('nGoal').value};if(!nStore())NS.profile=old;nRender();};
+$('nSearch').oninput=nSearch;$('nFood').onchange=nPreview;$('nWeight').oninput=nPreview;$('nDate').onchange=nRender;$('nAdd').onclick=()=>{const food=Number($('nFood').value),g=Number($('nWeight').value),day=$('nDate').value;if($('nFood').value===''||!NF[food]||!Number.isFinite(g)||g<1||g>5000||!day)return;NS.entries.push({food,g,day});if(!nStore())NS.entries.pop();nRender();};
+
 function boot(){
 
 saveAll();
