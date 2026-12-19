@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'fitcounter-';
-const CACHE_VERSION = 'v20';
+const CACHE_VERSION = 'v21';
 const APP_CACHE = `${CACHE_PREFIX}app-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
 
@@ -77,7 +77,7 @@ async function cacheFirstNavigation(request, event){
   );
 
   if(cached){
-    /* Всегда показываем одну каноническую копию и обновляем её в фоне. */
+    /* Даём сети до 1200 мс, затем используем каноническую копию. */
     const refresh = fetchAndCacheNavigation(request);
     event.waitUntil(refresh);
     const fresh = await Promise.race([refresh, new Promise(resolve => setTimeout(() => resolve(null), 1200))]);
