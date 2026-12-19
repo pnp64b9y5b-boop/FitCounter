@@ -289,6 +289,7 @@ vm.runInNewContext(serviceWorkerSource, {
   URL,
   Response,
   Promise,
+  setTimeout,
   console
 });
 
@@ -422,3 +423,11 @@ const crossOriginResult = dispatchFetch({
 assert.equal(crossOriginResult, undefined, 'cross-origin requests must not be intercepted');
 
 console.log('Offline smoke checks passed.');
+
+const macroSource=html.match(/function nMacroNorm\(p\)\{[^\n]+\}/)[0];
+const macro=new Function(macroSource+';return nMacroNorm')();
+const profile={age:30,sex:'m',height:175,weight:75,activity:1.55,goal:'Поддержание веса'};
+assert.deepEqual(macro(profile),[2633,132,88,328]);
+assert.deepEqual(macro({...profile,manual:[2000,0,0,0]}),[2000,100,67,249]);
+assert.deepEqual(macro(null),[0,0,0,0]);
+console.log('Nutrition macro checks passed.');
